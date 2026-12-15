@@ -72,8 +72,16 @@ h2{font-size:clamp(1.65rem,4vw,3.25rem);font-weight:810;letter-spacing:-.057em;l
 .receipt h2{font-family:Georgia,serif;font-weight:700;max-width:none;margin:.3rem 0 .75rem}
 .receipt .zone{color:#3d5b43}
 .receipt p{max-width:66ch}
-.receipt ul{padding-left:1.25rem;margin-bottom:0}
-.receipt li+li{margin-top:.35rem}
+.receipt ol{padding-left:1.45rem;margin:0;max-width:64ch}
+.receipt li{padding-left:.2rem}.receipt li+li{margin-top:.42rem}
+.receipt li::marker{color:#41624b;font-weight:750}
+.receipt :focus-visible{outline-color:#315a43}
+.receipt-export{display:grid;grid-template-columns:minmax(0,1fr);gap:.45rem;margin:1.25rem 0 1rem}
+.receipt-export button{width:fit-content;background:#22362a;border:0;border-radius:.35rem;padding:.6rem .85rem;min-height:44px;font:750 .9rem/1.2 var(--sans);color:#fff;cursor:pointer}
+.receipt-export textarea{width:min(100%,42rem);min-width:0;padding:.7rem;background:#f9fbf1;border:1px solid #627365;border-radius:.35rem;color:#202a1d;font:.8rem/1.5 var(--mono);resize:vertical;color-scheme:light}
+.receipt-export p{margin:0}
+
+.share{border-top:1px solid #a8b39c;padding-top:.75rem}
 .share{display:flex;gap:.65rem 1rem;align-items:center;flex-wrap:wrap;margin-top:1rem}
 .share button{background:#22362a;border:0;border-radius:.35rem;padding:.6rem .85rem;min-height:44px;font:700 .9rem/1.2 var(--sans);color:#fff;cursor:pointer}
 .share a{color:#253e2d;font-weight:700;overflow-wrap:anywhere}
@@ -135,14 +143,19 @@ h2{font-size:clamp(1.65rem,4vw,3.25rem);font-weight:810;letter-spacing:-.057em;l
   <section class="receipt" id="receipt" aria-labelledby="receipt-title" hidden>
     <p class="zone">Illustrated demo · Not a live diagnostic</p>
     <h2 id="receipt-title" tabindex="-1">What the copy couldn’t tell you.</h2>
-    <p>The menu survived the simulated outage. The old order link didn't. Switching to an independently hosted order page restored the route in this illustration.</p>
-    <ul>
-      <li><strong>Menu:</strong> Visible in all three scenes.</li>
-      <li><strong>Order page:</strong> Unavailable after shutdown; reachable again after the switch.</li>
-      <li><strong>Email and payment:</strong> Not tested. Reaching an order page does not prove an order, payment or email would go through.</li>
-    </ul>
-    <p><strong>Before canceling your own plan:</strong> Open the replacement as a visitor, follow its key links all the way through, and test email and payments separately where they apply.</p>
-      <div class="share">
+    <ol id="receipt-timeline" aria-label="Demo timeline">
+      <li><strong>Before shutdown:</strong> The new site showed the menu. Its Order pickup button still opened the order page on the old host.</li>
+      <li><strong>Old host unplugged:</strong> The menu stayed visible, but Order pickup led to an unavailable page. A visitor could reach the site but couldn’t open ordering.</li>
+      <li><strong>Link switched:</strong> Order pickup was repointed to an independent order page. That page became reachable in the demo, without moving the menu again.</li>
+    </ol>
+    <p id="receipt-limits"><strong>Not tested:</strong> Submitting an order, processing a payment, or sending or receiving email. Page reachability is not a transaction.</p>
+    <p><strong>Ask before canceling:</strong> <span id="receipt-question">Will my Order button still open the correct page after my old plan ends? Can we verify that on the replacement before I cancel?</span></p>
+    <div class="receipt-export">
+      <button id="copy-receipt" type="button">Copy demo receipt</button>
+      <p class="share-details" id="copy-receipt-status" role="status"></p>
+      <textarea id="copy-receipt-fallback" aria-label="Demo receipt text" rows="9" readonly hidden></textarea>
+    </div>
+    <div class="share">
       <button id="share-button" type="button">Copy demo link</button>
       <a href="https://github.com/bobfromarcher/pull-the-plug">See the runnable proof</a>
       <p class="share-details" id="share-status" role="status"></p>
@@ -179,7 +192,24 @@ h2{font-size:clamp(1.65rem,4vw,3.25rem);font-weight:810;letter-spacing:-.057em;l
   const next = byId('next');
   const receipt = byId('receipt');
   const pips = station.querySelectorAll('.pips i');
+  const receiptFallback = byId('copy-receipt-fallback');
+  const receiptStatus = byId('copy-receipt-status');
+  const timeline = byId('receipt-timeline');
   let stepIndex = 0;
+  let receiptVersion = 0;
+  const visibleText = (el) => el.textContent.replace(/\s+/g, ' ').trim();
+  function receiptText() {
+    const events = Array.from(timeline.children, (event, index) => (index + 1) + '. ' + visibleText(event));
+    return [
+      'Pull the Plug | Illustrated demo receipt',
+      'Fictional drill. Not a live diagnostic. No customer details collected.',
+      '',
+      ...events,
+      '',
+      visibleText(byId('receipt-limits')),
+      'Ask before canceling: ' + visibleText(byId('receipt-question'))
+    ].join('\n');
+  }
   function renderScene() {
     const scene = stages[stepIndex];
     station.dataset.state = scene.state;
@@ -199,6 +229,10 @@ h2{font-size:clamp(1.65rem,4vw,3.25rem);font-weight:810;letter-spacing:-.057em;l
   next.addEventListener('click', () => {
     if (!receipt.hidden) {
       receipt.hidden = true;
+      receiptVersion += 1;
+      receiptStatus.textContent = '';
+      receiptFallback.hidden = true;
+      receiptFallback.value = '';
       byId('share-status').textContent = '';
       byId('share-fallback').hidden = true;
       stepIndex = 0;
@@ -214,15 +248,36 @@ h2{font-size:clamp(1.65rem,4vw,3.25rem);font-weight:810;letter-spacing:-.057em;l
       byId('receipt-title').focus();
     }
   });
+  byId('copy-receipt').addEventListener('click', async () => {
+    const version = receiptVersion;
+    const report = receiptText();
+    try {
+      await navigator.clipboard.writeText(report);
+      if (version !== receiptVersion) return;
+      receiptFallback.hidden = true;
+      receiptFallback.value = '';
+      receiptStatus.textContent = 'Demo receipt copied.';
+    } catch {
+      if (version !== receiptVersion) return;
+      receiptFallback.value = report;
+      receiptFallback.hidden = false;
+      receiptFallback.focus();
+      receiptFallback.select();
+      receiptStatus.textContent = 'The receipt text is selected. Copy it with your keyboard or device menu.';
+    }
+  });
   const shareButton = byId('share-button');
   const shareFallback = byId('share-fallback');
   shareButton.addEventListener('click', async () => {
+    const version = receiptVersion;
     const status = byId('share-status');
     try {
       await navigator.clipboard.writeText(shareFallback.value);
+      if (version !== receiptVersion) return;
       status.textContent = 'Demo link copied.';
       shareFallback.hidden = true;
     } catch {
+      if (version !== receiptVersion) return;
       shareFallback.hidden = false;
       shareFallback.focus();
       shareFallback.select();
