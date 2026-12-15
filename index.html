@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="A hands-on fictional migration drill. See why a copied menu can stay online while its Order button stops working.">
+<title>Pull the Plug | A fire drill for your website</title>
+<link rel="canonical" href="https://bobfromarcher.github.io/pull-the-plug/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Site up. Orders down. | Pull the Plug">
+<meta property="og:description" content="Run a fictional website move. Pull the plug and see which customer job actually breaks.">
+<meta property="og:url" content="https://bobfromarcher.github.io/pull-the-plug/">
+<meta property="og:image" content="https://bobfromarcher.github.io/pull-the-plug/social.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Site up. Orders down. Pull the Plug, a fire drill for your website.">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{color-scheme:dark;--ink:#eef0e5;--paper:#151b1a;--floor:#0e1211;--line:#38413b;--muted:#b2bcb2;--lime:#d8f58c;--green:#d3e9b2;--red:#ffb5a2;--amber:#f9dfa3;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--floor);color:var(--ink);font-family:var(--sans);line-height:1.5}
+body{margin:0}
+button,a{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--amber);outline-offset:5px}
+::selection{background:var(--lime);color:var(--floor)}
+.skip{background:var(--lime);color:#10150d;position:absolute;inset:1em auto auto 1em;transform:translateY(-200%);z-index:4;padding:.65em 1em;font-weight:800}.skip:focus{transform:none}
+.shell{width:min(calc(100% - 2.5rem),76rem);margin-inline:auto}
+.mast{border-bottom:1px solid var(--line)}
+.mast .shell,.foot .shell{display:flex;justify-content:space-between;gap:.7rem 2rem;align-items:center;flex-wrap:wrap}
+.mast .shell{padding-block:1rem}
+.kicker,.zone,.scene,[data-topology],.foot,.status{font:600 .71rem/1.45 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.kicker{color:var(--lime);margin:0}
+.badge{font:600 .7rem/1.4 var(--mono);letter-spacing:.045em;border:1px solid #62705c;border-radius:99px;padding:.35rem .7rem;color:var(--muted)}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(15rem,24rem);gap:1.2rem 3rem;align-items:end;padding-block:clamp(2.5rem,7vw,5rem) clamp(1.8rem,4vw,2.8rem)}
+h1{font-size:clamp(3rem,10vw,8.4rem);line-height:.82;font-weight:850;letter-spacing:-.085em;margin:0;color:var(--ink)}
+h1 em{color:var(--lime);font-style:normal}
+.lede{color:var(--muted);font-size:clamp(1rem,1.7vw,1.15rem);margin:0;max-width:32ch;text-wrap:pretty}.lede strong{color:var(--ink);font-weight:750}
+.noscript,.story{background:var(--paper);border:1px solid var(--line);padding:1rem 1.25rem}
+.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1px;border:1px solid var(--line);background:var(--line);overflow:hidden;border-radius:1rem}
+.panel{background:var(--paper);padding:clamp(1.15rem,3.2vw,2.5rem);min-width:0}
+.stage{background-color:#111715;background-image:radial-gradient(#3a493c 0.8px,transparent 0.8px);background-size:16px 16px;display:flex;flex-direction:column;justify-content:space-between;gap:1.5rem}
+.zone{color:var(--muted);margin:0}
+.sitecard{background:#edecdb;color:#252921;border-radius:.7rem;overflow:hidden;border:1px solid #252921;box-shadow:0 1.2rem 3rem #0204027d;width:100%;margin:0}
+.chrome{background:#27342c;color:#edf2e5;padding:.6rem .9rem;font:.72rem/1.4 var(--mono);letter-spacing:.025em;display:flex;gap:.5rem;align-items:center}
+.chrome::before{content:"";width:.5rem;height:.5rem;border-radius:50%;border:1px solid #cae998;background:#cae998;flex:none}
+.shop{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);align-items:stretch}
+.menu{padding:1.1rem clamp(.85rem,2vw,1.6rem) 1.35rem}
+.menu-title{color:#364738;margin:.35rem 0 .55rem;font:700 clamp(1.5rem,4vw,2.65rem)/.97 Georgia,serif;letter-spacing:-.05em}
+.menu-eyebrow{color:#3b5041;font:700 .62rem/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;margin:0}
+.dishes{padding:0;margin:0;list-style:none;font-size:.82rem;line-height:1.4}
+.dishes li{padding:.27rem 0;border-top:1px solid #a4ad9c;display:flex;justify-content:space-between;gap:.35rem;align-items:start}.dishes li:last-child{border-bottom:1px solid #a4ad9c}
+.orderpanel{display:flex;flex-direction:column;justify-content:center;gap:.5rem;padding:1.1rem 1rem;border-left:1px solid #a4ad9c;background:#e3e6d1}
+.orderpanel b{background:#274337;color:#fffdf0;border-radius:.35rem;padding:.6rem .7rem;text-align:center;font-size:.9rem}
+.orderpanel small{font:600 .69rem/1.5 var(--mono);color:#334a3e;overflow-wrap:anywhere}
+[data-state="failure"] .orderpanel b{background:#713528}[data-state="failure"] .orderpanel small{color:#692e23}
+.routes{display:grid;grid-template-columns:minmax(0,1fr) 1.8rem minmax(0,1fr);align-items:center;gap:.45rem;font:600 .66rem/1.4 var(--mono);letter-spacing:.04em;text-transform:uppercase}
+.node{padding:.5rem .55rem;border:1px solid #61715e;background:#18221c;color:var(--green);border-radius:.3rem;text-align:center;overflow-wrap:anywhere}
+.wire{height:0;border-top:2px solid var(--lime);position:relative}.wire::after{content:"";position:absolute;right:0;top:-4px;width:6px;height:6px;transform:rotate(45deg);border-style:solid;border-width:2px 2px 0 0;border-color:var(--lime)}
+[data-state="failure"] .wire{border-top:2px dashed var(--red)}[data-state="failure"] .wire::after{border-color:var(--red)}[data-state="failure"] .dest{border-color:#966455;color:var(--red);background:#34251f}
+.rail{display:flex;flex-direction:column;min-height:24rem}
+.scene{display:flex;align-items:center;gap:.65rem;color:var(--lime);margin:0 0 .8rem}
+.pips{display:flex;align-items:center;gap:.25rem}.pips i{width:7px;height:7px;border-radius:50%;background:#4b594c}.pips i[aria-current]{background:var(--lime);box-shadow:0 0 0 1px var(--lime)}
+h2{font-size:clamp(1.65rem,4vw,3.25rem);font-weight:810;letter-spacing:-.057em;line-height:1.02;margin:.1rem 0 .8rem;max-width:15ch;text-wrap:balance}
+.scene-description{font-size:.99rem;color:var(--muted);margin:0 0 1.08rem;max-width:34ch}
+.signals{margin:0 0 1.2rem;padding:0;list-style:none}.signals li{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:.2rem .7rem;justify-content:space-between;border-top:1px solid var(--line);padding:.5rem 0}.signals li:last-child{border-bottom:1px solid var(--line)}.signals li>span:first-child{font-size:.83rem;font-weight:700}.signals li>span:last-child{text-align:right}
+.status{font-size:.63rem;letter-spacing:.06em;color:var(--green)}.status.bad{color:var(--red)}
+.primary{min-height:3rem;width:100%;margin-top:auto;text-align:left;display:flex;justify-content:space-between;gap:.7rem;align-items:center;border:0;border-radius:.4rem;background:var(--lime);color:#182017;font:800 1rem/1.3 var(--sans);padding:.72rem 1rem;cursor:pointer;transition:background-color .16s ease,transform .16s ease}
+.primary:hover{background:#ebffbf}.primary:active{transform:translateY(2px)}.primary span:last-child{font:800 1rem/1 var(--mono)}
+.receipt{background:#e9ecd7;color:#202a1d;border-radius:.75rem;margin:1rem 0 0;padding:clamp(1.1rem,3vw,2rem);position:relative}
+.receipt h2{font-family:Georgia,serif;font-weight:700;max-width:none;margin:.3rem 0 .75rem}
+.receipt .zone{color:#3d5b43}
+.receipt p{max-width:66ch}
+.receipt ul{padding-left:1.25rem;margin-bottom:0}
+.receipt li+li{margin-top:.35rem}
+.share{display:flex;gap:.65rem 1rem;align-items:center;flex-wrap:wrap;margin-top:1rem}
+.share button{background:#22362a;border:0;border-radius:.35rem;padding:.6rem .85rem;min-height:44px;font:700 .9rem/1.2 var(--sans);color:#fff;cursor:pointer}
+.share a{color:#253e2d;font-weight:700;overflow-wrap:anywhere}
+.share input{max-width:100%;min-width:0;font:inherit}
+.share-details{margin:0;font-size:.83rem}
+.foot{color:var(--muted);border-top:1px solid var(--line);margin-top:2.5rem;letter-spacing:.055em;font-size:.67rem}
+.foot .shell{padding-block:.9rem}
+.foot p{margin:0}
+@media(max-width:48rem){.intro{grid-template-columns:1fr}.layout{grid-template-columns:1fr}.rail{min-height:0}.stage{gap:1rem}}
+@media(max-width:24rem){.shell{width:calc(100% - 1.25rem)}.panel{padding:.9rem}.shop{grid-template-columns:1fr}.orderpanel{border-left:0;border-top:1px solid #a4ad9c;padding:.65rem .85rem}.menu{padding:.65rem .85rem}.routes{font-size:.59rem}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#drill">Skip to the drill</a>
+<header class="mast"><div class="shell"><p class="kicker">Field notes / website migration</p><span class="badge">Illustrated demo</span></div></header>
+<main class="shell" id="drill">
+  <div class="intro">
+    <h1>Pull the <em>plug.</em></h1>
+    <p class="lede"><strong>The menu still loads. Will the order button?</strong> Take a fictional restaurant offline at its old host and see what the copy brought with it.</p>
+  </div>
+  <div class="layout" id="station" data-state="before">
+    <section class="panel stage" aria-labelledby="stage-label">
+      <h2 class="zone" id="stage-label">Replica storefront</h2>
+      <div class="sitecard">
+        <div class="chrome">New host · Demo storefront</div>
+        <div class="shop">
+          <div class="menu">
+            <p class="menu-eyebrow">Takeout / 11–8</p>
+            <p class="menu-title">The Lunch Counter</p>
+            <ul class="dishes" aria-label="Example menu">
+              <li><span>Grilled cheese</span><span>$8</span></li>
+              <li><span>Tomato soup</span><span>$6</span></li>
+              <li><span>Peach soda</span><span>$4</span></li>
+            </ul>
+          </div>
+          <div class="orderpanel">
+            <b>Order pickup</b>
+            <small id="destination-note">Destination: old host</small>
+          </div>
+        </div>
+      </div>
+      <div class="routes" aria-label="Illustrated order route">
+        <div class="node">Order button</div><span class="wire" aria-hidden="true"></span><div class="node dest" id="destination">Old host · online</div>
+      </div>
+    </section>
+    <section class="panel rail" aria-labelledby="scene-title">
+      <p class="scene"><span class="pips" aria-hidden="true"><i aria-current="step"></i><i></i><i></i></span><span id="step">01 / 03 · Baseline</span></p>
+      <h2 id="scene-title" tabindex="-1">Looks like it moved.</h2>
+      <p class="scene-description" id="scene-description">The copy has the menu. Its Order pickup button still points back to the old host. That works for now.</p>
+      <ul class="signals" aria-label="Illustrated results">
+        <li><span>Menu</span><span id="menu-state" class="status">Visible on the new host</span></li>
+        <li><span>Order page</span><span id="order-state" class="status">Reachable on the old host</span></li>
+      </ul>
+      <button class="primary" type="button" id="next" hidden><span id="button-label">Unplug the old host</span><span aria-hidden="true">↘</span></button>
+    </section>
+  </div>
+  <noscript><div class="noscript"><strong>Read the drill:</strong> The copied menu stays visible when the fictional old host shuts down, but its order link fails. Pointing that link to an independently hosted order page makes it reachable again. Email and payment are not tested.</div></noscript>
+  <section class="receipt" id="receipt" aria-labelledby="receipt-title" hidden>
+    <p class="zone">Illustrated demo · Not a live diagnostic</p>
+    <h2 id="receipt-title" tabindex="-1">What the copy couldn’t tell you.</h2>
+    <p>The menu survived the simulated outage. The old order link didn't. Switching to an independently hosted order page restored the route in this illustration.</p>
+    <ul>
+      <li><strong>Menu:</strong> Visible in all three scenes.</li>
+      <li><strong>Order page:</strong> Unavailable after shutdown; reachable again after the switch.</li>
+      <li><strong>Email and payment:</strong> Not tested. Reaching an order page does not prove an order, payment or email would go through.</li>
+    </ul>
+    <p><strong>Before canceling your own plan:</strong> Open the replacement as a visitor, follow its key links all the way through, and test email and payments separately where they apply.</p>
+      <div class="share">
+      <button id="share-button" type="button">Copy demo link</button>
+      <a href="https://github.com/bobfromarcher/pull-the-plug">See the runnable proof</a>
+      <p class="share-details" id="share-status" role="status"></p>
+      <input id="share-fallback" aria-label="Public demo link" value="https://bobfromarcher.github.io/pull-the-plug/" readonly hidden>
+    </div>
+  </section>
+</main>
+<footer class="foot"><div class="shell"><p>Fictional storefront. No live outage.</p><p>No login, URL entry or tracking.</p></div></footer>
+<script>
+(() => {
+  'use strict';
+  const stages = [
+    {
+      state: 'before', step: '01 / 03 · Baseline', title: 'Looks like it moved.',
+      description: 'The copy has the menu. Its Order pickup button still points back to the old host. That works for now.',
+      destination: 'Old host · online', destinationNote: 'Destination: old host',
+      order: 'Reachable on the old host', action: 'Unplug the old host'
+    },
+    {
+      state: 'failure', step: '02 / 03 · Old host offline', title: 'The order link is dead.',
+      description: 'The menu never blinked. But the Order pickup button sends customers to an order page that no longer loads.',
+      destination: 'Old host · offline', destinationNote: 'Destination unavailable',
+      order: 'Destination unavailable', action: 'Switch to an independent order link'
+    },
+    {
+      state: 'recovered', step: '03 / 03 · Link switched', title: 'The order page is back.',
+      description: 'The menu didn’t need to move again. The button now points to an independently hosted order page.',
+      destination: 'Independent order page', destinationNote: 'Destination: independent order page',
+      order: 'New destination reachable', action: 'Read the demo receipt'
+    }
+  ];
+  const byId = (id) => document.getElementById(id);
+  const station = byId('station');
+  const next = byId('next');
+  const receipt = byId('receipt');
+  const pips = station.querySelectorAll('.pips i');
+  let stepIndex = 0;
+  function renderScene() {
+    const scene = stages[stepIndex];
+    station.dataset.state = scene.state;
+    byId('step').textContent = scene.step;
+    byId('scene-title').textContent = scene.title;
+    byId('scene-description').textContent = scene.description;
+    byId('destination').textContent = scene.destination;
+    byId('destination-note').textContent = scene.destinationNote;
+    byId('order-state').textContent = scene.order;
+    byId('order-state').classList.toggle('bad', scene.state === 'failure');
+    byId('button-label').textContent = scene.action;
+    pips.forEach((pip, index) => {
+      if (index === stepIndex) pip.setAttribute('aria-current', 'step');
+      else pip.removeAttribute('aria-current');
+    });
+  }
+  next.addEventListener('click', () => {
+    if (!receipt.hidden) {
+      receipt.hidden = true;
+      byId('share-status').textContent = '';
+      byId('share-fallback').hidden = true;
+      stepIndex = 0;
+      renderScene();
+      byId('scene-title').focus();
+    } else if (stepIndex < stages.length - 1) {
+      stepIndex += 1;
+      renderScene();
+      byId('scene-title').focus();
+    } else {
+      receipt.hidden = false;
+      byId('button-label').textContent = 'Run the drill again';
+      byId('receipt-title').focus();
+    }
+  });
+  const shareButton = byId('share-button');
+  const shareFallback = byId('share-fallback');
+  shareButton.addEventListener('click', async () => {
+    const status = byId('share-status');
+    try {
+      await navigator.clipboard.writeText(shareFallback.value);
+      status.textContent = 'Demo link copied.';
+      shareFallback.hidden = true;
+    } catch {
+      shareFallback.hidden = false;
+      shareFallback.focus();
+      shareFallback.select();
+      status.textContent = 'Copy the selected link.';
+    }
+  });
+  next.hidden = false;
+})();
+</script>
+</body>
+</html>
+
